@@ -82,20 +82,8 @@
   display: block;
 }
 
-.project-carousel .slick-dots {
-  bottom: 8px;
-  z-index: 6;
-}
-
-.project-carousel .slick-dots li button {
-  background: rgba(255, 255, 255, 0.4);
-  border-radius: 2px;
-  height: 4px;
-}
-
-.project-carousel .slick-dots li.slick-active button {
-  background: #f97316;
-  width: 18px;
+.project-carousel-slide .project-image {
+  cursor: zoom-in;
 }
 
 /* Media Overlay Badges (Top Left & Top Right) */

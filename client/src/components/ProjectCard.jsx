@@ -51,6 +51,7 @@ export default function ProjectCard({ project, index }) {
   const info = project?.portfolio_info;
   const isVisible = Boolean(info && info.Visibilty === true);
   const [imageFailed, setImageFailed] = useState(false);
+  const [preview, setPreview] = useState({ open: false, current: 0 });
   const cardRef = useRef(null);
   const [hasEnteredViewport, setHasEnteredViewport] = useState(false);
   const [isInViewport, setIsInViewport] = useState(false);
@@ -85,6 +86,19 @@ export default function ProjectCard({ project, index }) {
   const filteredImages = useMemo(() => {
     return isVisible ? (info?.images || []).filter(Boolean) : [];
   }, [isVisible, info?.images]);
+
+  const previewItems = useMemo(() => {
+    return filteredImages.map((url) => optimizeImageUrl(url, 1600));
+  }, [filteredImages]);
+
+  useEffect(() => {
+    if (!preview.open || previewItems.length <= 1) return;
+    previewItems.forEach((src) => {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = src;
+    });
+  }, [preview.open, previewItems]);
 
   // Derived top-left badge tag: shows category instead of repo name (e.g. "01 // FULL STACK")
   const topTag = useMemo(() => {
@@ -173,28 +187,36 @@ export default function ProjectCard({ project, index }) {
 
     if (filteredImages.length > 1) {
       return (
-        <Image.PreviewGroup>
+        <>
           <Carousel
-            autoplay={isInViewport}
-            dots
-            lazyLoad="ondemand"
+            autoplay={isInViewport && !preview.open}
+            dots={false}
             className="project-carousel"
           >
             {filteredImages.map((url, i) => (
               <div key={url || i} className="project-carousel-slide">
-                <Image
+                <img
                   src={optimizeImageUrl(url, 800)}
-                  preview={{ src: optimizeImageUrl(url, 2560) }}
                   alt={`${info?.title || project?.name} Screenshot ${i + 1}`}
                   className="project-image"
                   loading="lazy"
                   decoding="async"
+                  onClick={() => setPreview({ open: true, current: i })}
                   onError={() => setImageFailed(true)}
                 />
               </div>
             ))}
           </Carousel>
-        </Image.PreviewGroup>
+          <Image.PreviewGroup
+            items={previewItems}
+            preview={{
+              visible: preview.open,
+              current: preview.current,
+              onVisibleChange: (open) => setPreview((p) => ({ ...p, open })),
+              onChange: (current) => setPreview((p) => ({ ...p, current })),
+            }}
+          />
+        </>
       );
     }
 
@@ -202,14 +224,14 @@ export default function ProjectCard({ project, index }) {
       <Image
         alt={`${info?.title || project?.name} Cover`}
         src={optimizeImageUrl(filteredImages[0], 800)}
-        preview={{ src: optimizeImageUrl(filteredImages[0], 2560) }}
+        preview={{ src: optimizeImageUrl(filteredImages[0], 1600) }}
         className="project-image"
         loading="lazy"
         decoding="async"
         onError={() => setImageFailed(true)}
       />
     );
-  }, [imageFailed, filteredImages, hasEnteredViewport, isInViewport, info?.title, project?.name]);
+  }, [imageFailed, filteredImages, previewItems, preview, hasEnteredViewport, isInViewport, info?.title, project?.name]);
 
   if (!isVisible) return null;
 

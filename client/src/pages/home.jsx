@@ -95,10 +95,10 @@ export default function Home() {
       <section className="hero">
         <div className="hero-img-wrapper">
           <picture className="hero-img-picture">
-            <source srcSet="img/AvatarImg.webp" type="image/webp" />
+            <source srcSet="/img/AvatarImg.webp" type="image/webp" />
             <img
               className="AvatarImg"
-              src="img/AvatarImg.png"
+              src="/img/AvatarImg.png"
               alt="Juhil Bhatt Avatar"
               fetchPriority="high"
               decoding="async"

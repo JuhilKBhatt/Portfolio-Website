@@ -3,7 +3,7 @@
 import React from "react";
 import { Layout, Flex } from "antd";
 import {
-  HashRouter as Router,
+  BrowserRouter as Router,
   Routes,
   Route,
   useLocation

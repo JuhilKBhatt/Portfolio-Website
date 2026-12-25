@@ -1,6 +1,7 @@
 // ./client/src/components/Footer.jsx
 
 import React from "react";
+import { Link } from "react-router-dom";
 import { GithubOutlined, LinkedinOutlined, MailOutlined } from "@ant-design/icons";
 import "../styles/customFooter.css";
 
@@ -26,13 +27,13 @@ export default function FooterComponent() {
             <LinkedinOutlined />
             <span>LINKEDIN</span>
           </a>
-          <a
-            href="/contact"
+          <Link
+            to="/contact"
             className="footer-email-link"
           >
             <MailOutlined />
             <span>EMAIL</span>
-          </a>
+          </Link>
         </div>
       </div>
     </footer>
