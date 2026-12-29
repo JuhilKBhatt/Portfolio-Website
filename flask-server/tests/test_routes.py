@@ -131,3 +131,17 @@ def test_stats_passes_through_github_error_status(client, monkeypatch):
     # Given GitHub returns 503 on stats query, Then 503 status is returned
     monkeypatch.setattr(github.requests, "get", lambda *a, **k: FakeResponse(status=503))
     assert client.get("/api/github/juhilkbhatt/stats").status_code == 503
+
+
+def test_unknown_route_returns_json_404(client):
+    # Given an unknown API route, When requested, Then JSON 404 is returned
+    resp = client.get("/api/unknown")
+    assert resp.status_code == 404
+    assert resp.get_json() == {"error": "Not found"}
+
+
+def test_disallowed_method_returns_json_405(client):
+    # Given a GET-only endpoint, When called with DELETE, Then JSON 405 is returned
+    resp = client.delete("/api/ping")
+    assert resp.status_code == 405
+    assert resp.get_json() == {"error": "Method not allowed"}

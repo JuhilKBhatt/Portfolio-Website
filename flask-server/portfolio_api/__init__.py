@@ -24,8 +24,24 @@ def create_app(overrides=None):
     app.register_blueprint(health_bp)
     app.register_blueprint(github_bp)
 
+    @app.errorhandler(400)
+    def bad_request_handler(_):
+        return jsonify({"error": "Bad request"}), 400
+
+    @app.errorhandler(404)
+    def not_found_handler(_):
+        return jsonify({"error": "Not found"}), 404
+
+    @app.errorhandler(405)
+    def method_not_allowed_handler(_):
+        return jsonify({"error": "Method not allowed"}), 405
+
     @app.errorhandler(429)
     def ratelimit_handler(_):
         return jsonify({"error": "Rate limit exceeded. Please slow down and try again later."}), 429
+
+    @app.errorhandler(500)
+    def internal_error_handler(_):
+        return jsonify({"error": "An internal error occurred."}), 500
 
     return app

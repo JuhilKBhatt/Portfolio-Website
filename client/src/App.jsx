@@ -6,6 +6,8 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
+  Navigate,
+  Link,
   useLocation
 } from "react-router-dom";
 import Navbar from "./components/Navbar";
@@ -44,7 +46,22 @@ const AppLayout = () => {
                   {navItems.map(({ key, element }) => (
                     <Route key={key} path={key} element={React.createElement(element)} />
                   ))}
-                  <Route path="*" element={<div>404: Page Not Found</div>} />
+                  <Route path="/work" element={<Navigate to="/experience" replace />} />
+                  <Route
+                    path="*"
+                    element={
+                      <section className="not-found-container">
+                        <p className="not-found-code">404 // ROUTE NOT FOUND</p>
+                        <h1 className="not-found-title">Page Not Found</h1>
+                        <p className="not-found-message">
+                          The requested URL does not exist on this site.
+                        </p>
+                        <Link to="/" className="not-found-link">
+                          Return to Overview
+                        </Link>
+                      </section>
+                    }
+                  />
                 </Routes>
               </div>
             </React.Suspense>

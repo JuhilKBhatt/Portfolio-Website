@@ -34,3 +34,47 @@ body{
   min-height: 100vh;
   overflow-x: hidden;
 }
+
+.not-found-container {
+  max-width: 600px;
+  margin: 80px auto;
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(20, 22, 28, 0.85);
+}
+
+.not-found-code {
+  margin: 0 0 12px;
+  color: #f04b24;
+  font-family: monospace;
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+}
+
+.not-found-title {
+  margin: 0 0 12px;
+  color: #f5f5f5;
+  font-size: 2rem;
+}
+
+.not-found-message {
+  margin: 0 0 24px;
+  color: #a6adbb;
+}
+
+.not-found-link {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #f04b24;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.not-found-link:hover {
+  background: #d9411e;
+  color: #ffffff;
+}
