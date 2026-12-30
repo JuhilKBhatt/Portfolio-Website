@@ -31,7 +31,19 @@ EMAIL_RE = re.compile(r"^[^@\s\r\n]+@[^@\s\r\n]+\.[^@\s\r\n]+$")
 CRLF_RE = re.compile(r"[\r\n]+")
 
 _rate_limit_buckets = {}
+
+# Pre-warm boto3 and the SES client during Lambda Init (outside the invocation timeout).
+try:
+    import boto3 as _boto3
+except ImportError:
+    _boto3 = None
+
 _ses_client = None
+if _boto3 is not None:
+    try:
+        _ses_client = _boto3.client("ses")
+    except Exception:
+        _ses_client = None
 
 
 def reset_rate_limiter():
@@ -40,12 +52,15 @@ def reset_rate_limiter():
 
 
 def get_ses_client():
-    """Lazily create and reuse a boto3 SES client."""
+    """Return the pre-warmed boto3 SES client, creating it lazily if needed."""
     global _ses_client
     if _ses_client is None:
-        import boto3
+        if _boto3 is not None:
+            _ses_client = _boto3.client("ses")
+        else:
+            import boto3
 
-        _ses_client = boto3.client("ses")
+            _ses_client = boto3.client("ses")
     return _ses_client
 
 
@@ -144,7 +159,7 @@ def verify_turnstile(token, client_ip):
         with urllib.request.urlopen(req, timeout=5) as resp:
             result = json.loads(resp.read().decode("utf-8"))
         return bool(result.get("success"))
-    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+    except Exception as exc:
         logger.warning("Turnstile verification request failed: %s", type(exc).__name__)
         return False
 
@@ -207,8 +222,16 @@ def _validate_fields(payload):
 
 def lambda_handler(event, _context):
     request_headers = {
-        str(k).lower(): str(v) for k, v in (event.get("headers") or {}).items()
+        str(k).lower(): str(v) for k, v in ((event or {}).get("headers") or {}).items()
     }
+    try:
+        return _handle_request(event or {}, request_headers)
+    except Exception:
+        logger.exception("Unhandled error in contact handler")
+        return _json_response(500, {"error": "Failed to send message"}, request_headers)
+
+
+def _handle_request(event, request_headers):
     method = _extract_method(event)
 
     if method == "OPTIONS":

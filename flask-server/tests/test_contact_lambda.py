@@ -260,3 +260,32 @@ def test_ses_failure_returns_generic_500(monkeypatch):
     assert resp["statusCode"] == 500
     assert json.loads(resp["body"]) == {"error": "Failed to send message"}
     assert "secret" not in resp["body"].lower()
+
+
+def test_verify_turnstile_handles_unexpected_http_exception(monkeypatch):
+    # Given urlopen raises a non-URLError exception (e.g. OSError TLS reset), Then verify_turnstile returns False
+    def fail_urlopen(*_args, **_kwargs):
+        raise OSError("TLS reset")
+
+    monkeypatch.setattr(contact_handler.urllib.request, "urlopen", fail_urlopen)
+    assert contact_handler.verify_turnstile("tok", "203.0.113.10") is False
+
+
+def test_unexpected_handler_error_returns_cors_json_500(monkeypatch):
+    # Given an unexpected exception inside lambda_handler, Then CORS-enabled JSON 500 is returned
+    monkeypatch.setattr(contact_handler, "verify_turnstile", lambda token, ip: True, raising=False)
+
+    def boom(_payload):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(contact_handler, "_validate_fields", boom)
+    payload = {
+        "name": "Ada",
+        "email": "ada@example.com",
+        "message": "Hello",
+        "cf-turnstile-response": "valid-token",
+    }
+    resp = contact_handler.lambda_handler(_event(body=payload), None)
+    assert resp["statusCode"] == 500
+    assert json.loads(resp["body"]) == {"error": "Failed to send message"}
+    assert resp["headers"]["Access-Control-Allow-Origin"] == "https://juhilkbhatt.com"
